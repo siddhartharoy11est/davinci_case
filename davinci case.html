@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Suitability Evidence Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an enterprise screen a merchandiser uses every week
+   IDEA DaVinci's own product dashboard (PDI tables, tinted KPI cards) with one new PCM tab
+   PICTURE the live claims workspace: outcome evidence, governed claim cards, re-check chips
+   COLOUR lavender-white ground, deep plum bar #24104f, violet #5b2ee5 actions, teal for New, green/amber/red status
+   TYPE Geist throughout (sleek SaaS), Geist Mono for SKUs
+   LAYOUT plum bar, left module nav, one main column; nav becomes a scroll row under 860px */
+:root{color-scheme:light;--bg:#f6f5fb;--ink:#1d1538;--head:#2a0d5c;--muted:#625c7a;--line:#e6e1f2;--violet:#5b2ee5;--violet-d:#4720c4;--blue:#4b6cf0;--plum:#24104f;--mag:#9d27c0;--teal:#0d8f85;--teal-bg:#e2f6f4;--green:#16794a;--green-bg:#e6f5ec;--amber:#9a5406;--amber-bg:#fff2df;--red:#b8243a;--red-bg:#fdebee;--grey-bg:#f1eff7}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 Geist,Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:Geist,Inter,sans-serif;color:var(--head);margin:0;letter-spacing:-.02em}
+h1{font-size:26px;line-height:1.15;font-weight:600}
+h2{font-size:17px;font-weight:600}
+h3{font-size:15px;font-weight:600}
+h4{font-size:13px;font-weight:600;color:var(--muted);margin:14px 0 6px}
+.concept{background:#ece6fd;color:#3d2a78;font-size:13px;padding:7px 16px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
+.concept button{font:600 13px Geist,Inter,sans-serif;background:none;border:0;color:var(--violet-d);text-decoration:underline;cursor:pointer;padding:4px}
+.top{background:var(--plum);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:10px 20px;gap:12px;flex-wrap:wrap}
+.ws{display:flex;gap:10px;align-items:center}
+.ws small{display:block;color:#c9bff0;font-size:12px}
+.wsmark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--violet),var(--blue));display:grid;place-items:center;font:700 13px Geist,sans-serif}
+.user{display:flex;gap:8px;align-items:center;font-size:13px;color:#e4defa}
+.av{width:30px;height:30px;border-radius:50%;background:#3c2580;display:grid;place-items:center;font-weight:600;font-size:12px}
+.shell{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:calc(100vh - 92px)}
+.side{background:#fff;border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:2px}
+.side .sec{font-size:12px;color:var(--muted);font-weight:600;padding:14px 10px 6px}
+.side a,.side span{display:block;padding:8px 10px;border-radius:10px;color:var(--ink);text-decoration:none;font-weight:500}
+.side a:hover{background:var(--grey-bg)}
+.side a.on{background:#efeafe;color:var(--violet-d);font-weight:600}
+.side .sub{padding-left:24px;font-size:13px}
+.side .grp{font-weight:600}
+.side .mute{color:#a7a0bd}
+main{padding:20px clamp(16px,3vw,36px) 56px;max-width:1200px;width:100%}
+.crumbs{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px}
+.crumbs b{color:var(--ink);font-weight:600}
+.walk{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 18px}
+.walk a{font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--muted);text-decoration:none}
+.walk a.on{background:var(--violet);border-color:var(--violet);color:#fff}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.head p{margin:4px 0 0;color:var(--muted);max-width:640px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
+.mb{margin-bottom:16px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:16px}
+.kpi{border-radius:14px;padding:14px 16px;border:1px solid var(--line)}
+.kpi .l{font-size:12.5px;font-weight:600;color:var(--muted)}
+.kpi .v{font:600 24px Geist,sans-serif;color:var(--head);margin-top:4px}
+.k1{background:#fbf3fe;border-color:#efd9f7}
+.k2{background:#eff4ff;border-color:#d9e4fd}
+.k3{background:#fff5ec;border-color:#fbe2cb}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-align:left;font-weight:600;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.prod{color:var(--mag);font-weight:600}
+.mono{font-family:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12.5px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.p-green{background:var(--green-bg);color:var(--green)}
+.p-amber{background:var(--amber-bg);color:var(--amber)}
+.p-red{background:var(--red-bg);color:var(--red)}
+.p-grey{background:var(--grey-bg);color:var(--muted)}
+.p-violet{background:#efeafe;color:var(--violet-d)}
+.p-teal{background:var(--teal-bg);color:var(--teal)}
+.dot{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.gpt{color:#0e8f6f}
+.gem{color:#2f5fe0}
+.chipsrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pchip{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;background:#fff;color:#9a93b2}
+.pchip.on{border-color:var(--violet);color:var(--violet-d);background:#f3effe;font-weight:600}
+.callout{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:#f3effe;border:1px solid #ddd3fb;border-radius:14px;padding:14px 16px;margin-top:16px}
+.callout b{color:var(--head)}
+.btn{font:600 14px Geist,Inter,sans-serif;border-radius:999px;padding:9px 18px;min-height:40px;border:1px solid var(--violet);background:var(--violet);color:#fff;cursor:pointer}
+.btn:hover{background:var(--violet-d)}
+.btn.sec{background:#fff;color:var(--violet-d)}
+.btn.sec:hover{background:#f3effe}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted);padding:9px 10px}
+.btn.ghost:hover{color:var(--violet-d);background:transparent}
+.btn:disabled,.btn:disabled:hover{background:#dcd8e8;border-color:#dcd8e8;color:#fff;cursor:not-allowed}
+.btn:focus-visible,a:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #b9a6f7;outline-offset:2px}
+.prodbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.prodbar h1{font-size:22px}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:16px 0;overflow-x:auto}
+.tabs span{padding:10px 14px;color:#9a93b2;white-space:nowrap;font-weight:500;border-bottom:2px solid transparent}
+.tabs .on{color:var(--violet-d);border-bottom-color:var(--violet);font-weight:600}
+.new{background:linear-gradient(90deg,var(--violet),var(--blue));color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;margin-left:6px;vertical-align:1px}
+.pcmgrid{align-items:stretch}
+.pcmgrid .panel{display:flex;flex-direction:column;height:400px}
+.pbody{flex:1;overflow-y:auto;padding-right:8px;margin-top:6px;scrollbar-width:thin;scrollbar-color:#cfc2fa transparent}
+.hint{font-size:12px;color:var(--violet-d);margin:6px 0 0}
+.panel h3{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.panel.newp{border-color:#cfc2fa;box-shadow:0 0 0 3px #f1ecfe}
+.lock{display:inline-flex;gap:5px;align-items:center;font:600 12px Geist,Inter,sans-serif;color:var(--violet-d);background:#efeafe;border-radius:999px;padding:3px 10px}
+.kv{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.kv li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.kv li span:last-child{text-align:right;color:var(--ink);font-weight:500}
+.kv li span:first-child{color:var(--muted)}
+.note{font-size:12.5px;color:var(--muted);margin:8px 0 0}
+.gapn{background:var(--amber-bg);color:var(--amber);border-radius:10px;padding:8px 10px;font-size:13px;margin-top:12px;font-weight:500}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:center;font-size:12.5px}
+.bar .t{position:relative;background:var(--grey-bg);border-radius:6px;height:24px;overflow:hidden}
+.bar .t i{position:absolute;top:0;bottom:0;left:0;background:#ddd3fd;border-radius:6px}
+.bar .t span{position:relative;padding:0 8px;line-height:24px;white-space:nowrap}
+.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.meas td,.meas th{padding:6px 8px}
+.setbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:24px 0 12px}
+.setbar .s{font-size:13.5px;color:var(--muted)}
+.setbar .s b{color:var(--head)}
+.claims{display:grid;gap:12px}
+.claim{background:#fff;border:1px solid var(--line);border-left:4px solid var(--line);border-radius:14px;padding:16px}
+.claim.ready{border-left-color:var(--violet)}
+.claim.approved{border-left-color:var(--green)}
+.claim.refused{border-left-color:var(--red)}
+.claim.editing{border-left-color:#e0a23a}
+.claim.held{border-left-color:#c9c4d8;padding:12px 16px}
+.ctop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.need{font-size:12.5px;color:var(--muted);font-weight:600}
+.ctext{font-size:16px;color:var(--ink);margin:8px 0 10px;font-weight:500}
+.struck{text-decoration:line-through;color:#8b85a1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:12.5px;border-radius:8px;padding:4px 9px;border:1px solid}
+.c-ok{background:var(--green-bg);color:var(--green);border-color:#c5e8d3}
+.c-bad{background:var(--red-bg);color:var(--red);border-color:#f6c9d1}
+.c-warn{background:var(--amber-bg);color:var(--amber);border-color:#f3d6aa}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+details.ev{margin-top:10px;font-size:13px;color:var(--muted)}
+summary{cursor:pointer;color:var(--violet-d);font-weight:600;font-size:13px}
+details.ev p{margin:6px 0 0}
+textarea{width:100%;font:16px/1.45 Geist,Inter,sans-serif;border:1px solid #cfc7e6;border-radius:10px;padding:10px 12px;min-height:76px;resize:vertical;color:var(--ink);margin:8px 0 10px;background:#fff}
+.alt{background:#f6f3ff;border:1px dashed #cbbcf9;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.policy{margin-top:14px;font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center}
+.next{display:flex;justify-content:flex-end;margin-top:22px}
+pre{background:#1d1538;color:#efeaff;border-radius:10px;padding:12px;font-size:12.5px;overflow-x:auto;margin:8px 0 0;white-space:pre}
+mark{background:#ece3ff;color:#3a179b;border-radius:4px;padding:0 2px}
+.qa{padding:8px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+.qa:last-child{border-bottom:0}
+.pay details{border-top:1px solid var(--line);padding:12px 0}
+.pay details:first-of-type{border-top:0}
+.pay .body{margin-top:8px;font-size:13.5px}
+.okstrip{background:var(--green-bg);color:var(--green);border-radius:12px;padding:10px 14px;margin-top:14px;font-weight:600;font-size:13.5px}
+.empty{border:1.5px dashed #cfc7e6;border-radius:14px;min-height:170px;display:grid;place-items:center;color:var(--muted);text-align:center;padding:20px;background:repeating-linear-gradient(0deg,#fff 0 39px,#f1eef8 39px 40px)}
+.gates{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.gate{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fff}
+.gate .w{font-size:12.5px;font-weight:700;color:var(--teal)}
+.gate p{margin:6px 0 0}
+.arm ul{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.y{color:var(--green);font-weight:700}
+.n{color:#b5afc8;font-weight:700}
+.sm{font-size:13px;color:var(--muted)}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);background:var(--plum);color:#fff;padding:10px 16px;border-radius:12px;font-size:13.5px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;max-width:90vw;text-align:center;z-index:5}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:860px){.shell{grid-template-columns:1fr}.side{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}.side .sec,.side .mute,.side .grp{display:none}.side a{white-space:nowrap}.side .sub{padding-left:10px}.grid2,.gates{grid-template-columns:1fr}.pcmgrid .panel{height:auto}.pcmgrid .newp{height:440px}}
+@media(max-width:600px){h1{font-size:22px}.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 12px;text-align:right}.stack td::before{content:attr(data-l);color:var(--muted);font-size:12px;font-weight:600;text-align:left}}
+</style>
+</head>
+<body>
+<div class="concept">Concept prototype for a DaVinci Commerce PM case · Not a DaVinci product · Ridgeline Outdoor is fictional · Synthetic data <button id="reset" type="button">Reset demo</button></div>
+<header class="top">
+  <div class="ws"><span class="wsmark">RO</span><div><b>Ridgeline Outdoor</b><small>Agentic commerce workspace</small></div></div>
+  <div class="user"><span class="av">RM</span><span>R. Mehta · Ecommerce &amp; merchandising</span></div>
+</header>
+<div class="shell">
+  <nav class="side" aria-label="Modules">
+    <div class="sec">Agentic Commerce</div>
+    <span class="grp">Product Discovery Insights</span>
+    <a class="sub" href="#insights" data-v="insights">Fit-specific prompts</a>
+    <a class="sub" href="#experiment" data-v="experiment">Experiments</a>
+    <span class="grp">Agentic Discoverability Engine</span>
+    <a class="sub" href="#pcm" data-v="pcm">Product Context Memory</a>
+    <a href="#brand-agent" data-v="brand-agent">Brand Agent</a>
+    <span class="mute">Agentic BrandStore</span>
+    <div class="sec">Commerce Marketing</div>
+    <span class="mute">Content Orchestration</span>
+    <span class="mute">Commerce Media</span>
+  </nav>
+  <main id="main"></main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const T1='Room for a light fleece underneath in your usual size.';
+const T2='Wearing a thick fleece or insulated layer underneath? Consider the next size up and compare the chest measurement (116 cm in M, 122 cm in L).';
+const T3C='True to size, including for broad shoulders.';
+const T3A='Broad shoulders? Compare the shoulder width (46 cm in M, 48 cm in L) or size up.';
+const STRONG='Room for any fleece underneath. Fewer than 3% of buyers return it for fit.';
+const BASE='3-layer waterproof hiking shell for wet hill days.';
+const Q={c1:'Will a light fleece fit underneath?',c2:'What size should I choose for a thick fleece or insulated layer?',c3:'Does it fit broad shoulders?'};
+const ALLOWED=['116','122','46','48'];
+const LAYER='Contradicted: 74 returns and 58 size-up exchanges tight over thick layers';
+const SHOULDER='Contradicted: 94 of 100 matched records report tight shoulders';
+const REVIEW="Further evidence review required: this wording hasn't been validated against the evidence";
+const POLICY_RE=/\b(returns?|returned|exchanges?|exchanged|refunds?|rates?)\b/i;
+
+const fresh=()=>({version:0,published:null,claims:[
+ {id:'c1',need:'Light fleece underneath',group:'layer',text:T1,valid:[T1],status:'ready',ok:['92 matched records','84 support','Conflicts 8 of 92 · under the 15% limit','Gen 3 only'],ev:'92 matched records. 84 verified Gen 3 reviews say a light fleece fits in their usual size, with no fit return. 8 conflict: 5 exchanged up, 3 returned as tight over a light fleece.'},
+ {id:'c2',need:'Thick or insulated layer',group:'layer',label:'Limitation guidance',text:T2,valid:[T2],status:'ready',ok:['140 matched records','58 sized up and kept it','Conflicts 8 of 140 · under the limit','Gen 3 only'],ev:'140 matched records. 58 exchanged to the next size up and kept it. 74 returned as tight over a thick layer. 8 kept their usual size with no issue.'},
+ {id:'c3',need:'Broad shoulders',group:'shoulder',text:T3A,valid:[T3A],status:'refused',ok:['Uses published measurements only','22 sized up for shoulders and kept it','Gen 3 only'],ev:'100 matched records. 31 returned as tight across the shoulders, 22 exchanged up for shoulders and kept it, 41 verified reviews report tight shoulders, 6 say the shoulders are fine.'},
+ {id:'c4',need:'Long arms',status:'held'}
+]});
+let S=fresh();
+let edit={};
+const main=document.getElementById('main');
+const toastEl=document.getElementById('toast');
+let tt;
+const toast=m=>{toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('show'),2600)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>s.toLowerCase().replace(/\s+/g,' ').trim().replace(/\.+$/,'');
+const approved=()=>S.claims.filter(c=>c.status==='approved');
+const sig=()=>approved().map(c=>c.id+':'+c.text).join('|');
+const pubState=()=>!approved().length?'none':!S.published?'ready':S.published.sig===sig()?'live':'stale';
+
+function check(c,t){
+  const issues=[];
+  const pct=[...t.matchAll(/(\d+(?:\.\d+)?)\s*%/g)].map(m=>m[1]+'%');
+  const rest=t.replace(/(\d+(?:\.\d+)?)\s*%/g,' ');
+  const nums=[...new Set([...rest.matchAll(/\d+(?:\.\d+)?/g)].map(m=>m[0]).filter(n=>!ALLOWED.includes(n)))];
+  let contra=null;
+  if(/\b(thick|insulated|puffy|down)\b/i.test(t)&&/\b(usual size|true to size|no need to size up)\b/i.test(t))contra=LAYER;
+  else if(/\bbroad shoulders\b/i.test(t)&&/\b(true to size|usual size)\b/i.test(t))contra=SHOULDER;
+  else if(/\b(any|all|every|always|never|guaranteed|perfectly)\b/i.test(t))contra=c.group==='shoulder'?SHOULDER:LAYER;
+  if(contra)issues.push(contra);
+  if(POLICY_RE.test(t)||t.includes('%'))issues.push('Policy: return and exchange rates are never published');
+  pct.forEach(p=>issues.push('Not in evidence: '+p));
+  nums.forEach(n=>issues.push('Not in evidence: '+n));
+  const match=c.valid.find(v=>norm(v)===norm(t));
+  if(!match)issues.push(REVIEW);
+  return {pass:!!match&&!issues.length,issues,match};
+}
+
+const lock='<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 10V8a6 6 0 0 1 12 0v2h1v12H5V10h1zm2 0h8V8a4 4 0 0 0-8 0v2z"/></svg>';
+const jacket='<svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="12" fill="#e6f0eb"/><path d="M19 12l7-2 7 2 7 6 2 22h-6l-1-13v15H18V27l-1 13h-6l2-22z" fill="#2f6b5a"/><path d="M20 12q6-8 12 0" fill="none" stroke="#2f6b5a" stroke-width="3"/><path d="M26 13v29" stroke="#cfe3da" stroke-width="1.5"/></svg>';
+
+const lvl=x=>x==='Strong'?`<span class="pill p-green"><i class="dot"></i>Strong</span>`:x==='Low'?`<span class="pill p-amber"><i class="dot"></i>Low</span>`:`<span class="pill p-red"><i class="dot"></i>Not seen</span>`;
+
+function vInsights(){
+  const rows=[
+   ['Light fleece underneath','waterproof hiking jacket with room for a fleece underneath','Low','Not seen','Supports','p-green'],
+   ['Thick or insulated layer','rain shell I can wear over a puffy','Not seen','Low','Limitation','p-amber'],
+   ['Broad shoulders',"rain jacket that isn't tight across the shoulders",'Low','Low','Misfit','p-red'],
+   ['Long arms','rain jacket with long sleeves for tall people','Low','Not seen','Not enough evidence','p-grey']];
+  return `<div class="head"><div><h1>Fit-specific prompts</h1><p>Where products win and lose on AI shopping agents, broken down by shopper fit need.</p></div></div>
+  <div class="card mb"><div class="chipsrow"><span class="sm"><b>Flagged products: 4</b></span>
+   <span class="pchip on">Ridgeline Alpine Shell · <span class="mono">RDG-AS-301</span></span>
+   <span class="pchip" title="Not part of this demo">Ridgeback Insulated Jacket</span><span class="pchip" title="Not part of this demo">Trailhead Softshell</span><span class="pchip" title="Not part of this demo">Fellwalker Trousers</span></div></div>
+  <div class="kpis"><div class="kpi k1"><div class="l">Branded prompts</div><div class="v">Strong</div></div>
+   <div class="kpi k2"><div class="l">Fit-specific prompts</div><div class="v">Low</div></div>
+   <div class="kpi k3"><div class="l">Fit needs with post-purchase evidence</div><div class="v">3 of 4</div></div></div>
+  <div class="card"><h2>Ridgeline Alpine Shell · fit needs</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Shopper need</th><th>Example prompt</th><th><span class="gpt">● </span>ChatGPT</th><th><span class="gem">● </span>Google AI Mode</th><th>Post-purchase evidence<span class="new">New</span></th></tr></thead><tbody>
+  ${rows.map(r=>`<tr><td data-l="Shopper need"><b>${r[0]}</b></td><td data-l="Example prompt" class="sm">"${esc(r[1])}"</td><td data-l="ChatGPT">${lvl(r[2])}</td><td data-l="Google AI Mode">${lvl(r[3])}</td><td data-l="Post-purchase evidence"><span class="pill ${r[5]}">${r[4]}</span></td></tr>`).join('')}
+  </tbody></table></div>
+  <p class="note">Visibility levels are illustrative and shown as words, never percentages.</p></div>
+  <div class="callout"><span><b>Suitability Evidence can draft fit guidance for 3 of 4 needs.</b> <span class="sm">From Ridgeline's own post-purchase outcomes.</span></span><button class="btn" data-act="go:pcm">Open in Product Context Memory →</button></div>`;
+}
+
+const bars=(arr)=>{const m=Math.max(...arr.map(a=>a[1]));return `<div class="bars">${arr.map(a=>`<div class="bar"><div class="t"><i style="width:${(a[1]/m*100).toFixed(1)}%"></i><span>${a[0]}</span></div><b>${a[1]}</b></div>`).join('')}</div>`};
+
+function claimCard(c){
+  if(c.status==='held')return `<div class="claim held"><div class="ctop"><span class="need">${c.need}</span><span class="pill p-grey">Held · not enough evidence</span></div><p class="note">9 matched records, below the minimum of 50. No claim drafted.</p></div>`;
+  const ev=`<details class="ev"><summary>Evidence behind this claim</summary><p>${c.ev}</p></details>`;
+  const okChips=`<div class="chips">${c.ok.map(o=>`<span class="chip c-ok">✓ ${o}</span>`).join('')}</div>`;
+  const label=c.label?` <span class="pill p-teal">${c.label}</span>`:'';
+  if(c.status==='refused')return `<div class="claim refused"><div class="ctop"><span class="need">${c.need}</span><span class="pill p-red">Refused · candidate from existing "regular fit" copy</span></div>
+   <div class="ctext struck">${T3C}</div><div class="chips"><span class="chip c-bad">✗ ${SHOULDER}</span></div>${ev}
+   <div class="alt"><span><b>Permitted alternative:</b> ${T3A}</span><button class="btn sec" data-act="alt:c3">Use alternative</button></div></div>`;
+  if(c.status==='editing'){
+    const e=edit[c.id];
+    const chips=e.issues?`<div class="chips">${e.issues.map(i=>`<span class="chip ${i===REVIEW?'c-warn':'c-bad'}">${i===REVIEW?'!':'✗'} ${esc(i)}</span>`).join('')}</div>`:'<p class="note">Edited wording must pass re-check before it can be approved.</p>';
+    return `<div class="claim editing"><div class="ctop"><span class="need">${c.need}</span><span class="pill p-amber">${e.issues?'Blocked · cannot be approved':'Needs re-check'}</span></div>
+    <textarea id="ta-${c.id}" data-draft="${c.id}" aria-label="Claim wording">${esc(e.draft)}</textarea>${chips}
+    <div class="acts">${c.id==='c1'?`<button class="btn sec" data-act="strong:c1">Try a stronger claim</button>`:''}<button class="btn" data-act="recheck:${c.id}">Re-check</button><button class="btn" disabled>Approve</button>${e.issues?`<button class="btn ghost" data-act="revert:${c.id}">Revert to evidence-backed wording</button>`:`<button class="btn ghost" data-act="cancel:${c.id}">Cancel</button>`}</div></div>`;
+  }
+  const appr=c.status==='approved';
+  return `<div class="claim ${c.status}"><div class="ctop"><span class="need">${c.need}${label}</span><span class="pill ${appr?'p-green':'p-violet'}">${appr?'Approved':'Ready for approval'}</span></div>
+   <div class="ctext">${esc(c.text)}</div>${okChips}${ev}
+   <div class="acts">${appr?'':`<button class="btn" data-act="approve:${c.id}">Approve</button>`}<button class="btn sec" data-act="edit:${c.id}">Edit</button><button class="btn ghost" data-act="legal:${c.id}">Send to legal</button></div></div>`;
+}
+
+function vPcm(){
+  const k=approved().length,ready=S.claims.filter(c=>c.status==='ready').length;
+  return `<div class="prodbar">${jacket}<div><h1>Ridgeline Alpine Shell</h1><div class="chipsrow"><span class="mono">RDG-AS-301</span><span class="pill p-violet">Gen 3 · pattern updated Aug 2026</span><span class="sm">3-layer waterproof hiking shell</span></div></div></div>
+  <div class="tabs" role="tablist"><span>Specs and attributes</span><span>Reviews (Bazaarvoice)</span><span>Shopper needs</span><span class="on">Suitability Evidence<span class="new">New</span></span></div>
+  <div class="grid2 pcmgrid">
+   <div class="card panel"><h3>What PCM knows today</h3><div class="pbody">
+    <ul class="kv"><li><span>Specs</span><span>3-layer waterproof shell, regular fit, "designed for layering"</span></li>
+    <li><span>Reviews (Bazaarvoice)</span><span>1,340 · 4.4 stars · 296 for Gen 3</span></li>
+    <li><span>Known shopper needs</span><span>Hiking, rain, layering</span></li>
+    <li><span>Sources</span><span>Product catalog, reviews, existing enrichment</span></li></ul>
+    <div class="gapn">No verified guidance on layering or shoulder fit.</div></div></div>
+   <div class="card panel newp"><h3>What happened after purchase <span class="lock">${lock} Internal only · never published</span></h3><p class="hint">Scroll for exchanges, returns and measurements ↓</p><div class="pbody">
+    <p class="note" style="margin-top:0">ridgeline.com orders, returns and exchanges · DTC only · CSV export · Gen 3 orders 1 Aug to 31 Oct 2026 · return windows closed · 2,140 units delivered</p>
+    <h4>Size exchanges · 186</h4>${bars([['M to L',112],['S to M',41],['L to XL',21],['L to M',12]])}
+    <h4>Exchange reasons</h4>${bars([['Tight over thick or insulated layer',58],['Tight across shoulders',22],['Other or untagged',106]])}
+    <h4>Fit-tagged returns</h4>${bars([['Tight over thick or insulated layer',74],['Tight across shoulders',31],['Too big',18],['Sleeves short',9],['Tight over light fleece',3]])}
+    <h4>Garment measurements (Gen 3)</h4><table class="meas"><thead><tr><th></th><th>M</th><th>L</th></tr></thead><tbody><tr><td>Chest</td><td>116 cm</td><td>122 cm</td></tr><tr><td>Shoulder</td><td>46 cm</td><td>48 cm</td></tr></tbody></table>
+    <p class="note">Excluded: 1,102 Gen 2 orders (pattern changed Aug 2026) · retailer returns not available.</p>
+    <p class="note">A matched record is one order, deduplicated across returns, exchanges and verified-purchaser reviews. Minimum 50 per claim. A claim is blocked if more than 15% of its records conflict.</p></div></div>
+  </div>
+  <div class="setbar"><div class="s">${k?`<b>Claim set v${S.version} · ${k} approved claim${k>1?'s':''}</b> · approved by R. Mehta (Ridgeline) · 2 Dec 2026`:'<b>No approved claims yet</b>'}${ready?` · ${ready} ready for approval`:''}</div>
+   <button class="btn" data-act="approveAll" ${ready?'':'disabled'}>Approve all ready</button></div>
+  <div class="claims">${S.claims.map(claimCard).join('')}</div>
+  <div class="policy">${lock} Policy: return and exchange rates are never published.</div>
+  <div class="next"><button class="btn sec" data-act="go:brand-agent">Continue to Brand Agent →</button></div>`;
+}
+
+const CH=[
+ {n:'ChatGPT product feed',f:'description',live:['Published (simulated)','p-green','Read back 10:42, matches approved text (simulated)']},
+ {n:'Google Merchant Center',f:'question_and_answer',live:['Submitted, awaiting review (simulated)','p-amber','n/a']},
+ {n:'ridgeline.com product page',f:'Fit guidance block',live:['Published (simulated)','p-green','Read back 10:40, visible without JavaScript (simulated)']},
+ {n:'Agentic BrandStore',f:'Answer knowledge',live:['Published (simulated)','p-green','Verified (simulated)']}];
+
+function vBrand(){
+  const ap=approved(),st=pubState(),texts=ap.map(c=>c.text);
+  if(!ap.length)return `<div class="head"><div><h1>Claim activation</h1><p>Approved suitability guidance goes out through Brand Agent's existing channels.</p></div></div>
+   <div class="card"><h2>Awaiting approval in Product Context Memory</h2><p class="sm">Nothing can be published until a merchandiser approves at least one claim.</p><button class="btn" data-act="go:pcm">Go to Product Context Memory</button></div>`;
+  const pending=S.claims.filter(c=>c.status==='ready'||c.status==='editing').length;
+  const row=c=>{let s,p,v;if(st==='live'){[s,p,v]=c.live}else if(st==='stale'){s='Out of date · re-publish required';p='p-red';v='Last verified for claim set v'+S.published.version}else{s='Ready to publish';p='p-violet';v='Not yet published'}
+   return `<tr><td data-l="Channel"><b>${c.n}</b></td><td data-l="Field"><span class="mono">${c.f}</span></td><td data-l="Status"><span class="pill ${p}">${s}</span></td><td data-l="Verification" class="sm">${v}</td><td data-l="Agent adoption"><a href="#experiment" class="sm">Measured in Product Discovery Insights</a></td></tr>`};
+  const btn=st==='live'?`<button class="btn" disabled>Published · claim set v${S.published.version}</button>`:`<button class="btn" data-act="publish">${st==='stale'?'Re-publish via Brand Agent':'Publish via Brand Agent'}</button>`;
+  const qa=ap.map(c=>`<div class="qa"><b>Q</b> ${Q[c.id]}<br><b>A</b> <mark>${esc(c.text)}</mark></div>`).join('');
+  const pdp=`<section class="fit-guide">\n  <h3>Fit guide</h3>\n  <ul>\n${texts.map(t=>'    <li>'+t+'</li>').join('\n')}\n  </ul>\n</section>`;
+  const clean=!POLICY_RE.test(texts.join(' '))&&!texts.join(' ').includes('%');
+  return `<div class="head"><div><h1>Claim activation</h1><p>Approved suitability guidance goes out through Brand Agent's existing channels. Payloads are built only from approved wording.</p></div></div>
+  <div class="card mb"><div class="ctop"><h2>Claim set v${S.version} · ${ap.length} claim${ap.length>1?'s':''} · Ridgeline Alpine Shell</h2>${btn}</div>
+   ${pending?`<p class="note">${pending} claim${pending>1?'s':''} not yet approved in Product Context Memory ${pending>1?'are':'is'} not included.</p>`:''}
+   <div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Channel</th><th>Field</th><th>Status</th><th>Verification</th><th>Agent adoption</th></tr></thead><tbody>${CH.map(row).join('')}</tbody></table></div>
+   ${clean?'<div class="okstrip">Outbound check passed: 0 return or exchange figures in any payload.</div>':''}
+   <p class="note">Publishing and verification are simulated in this prototype. Whether agents actually use the guidance is measured separately.</p></div>
+  <div class="card pay"><h2>Payload preview${st==='stale'?' · pending re-publish':''}</h2>
+   <details open><summary>ChatGPT product feed · description</summary><div class="body">${esc(BASE)} <mark>Fit: ${texts.map(esc).join(' ')}</mark></div></details>
+   <details><summary>Google Merchant Center · question_and_answer</summary><div class="body">${qa}</div></details>
+   <details><summary>ridgeline.com product page · fit guidance block</summary><pre>${esc(pdp)}</pre></details>
+   <details><summary>Agentic BrandStore · answer knowledge</summary><div class="body">${qa}</div></details></div>
+  <div class="next"><button class="btn sec" data-act="go:experiment">View the experiment in Product Discovery Insights →</button></div>`;
+}
+
+function vExp(){
+  const st=pubState();
+  const enr=st==='live'?`<span class="pill p-green">Alpine Shell enrolled in treatment · claim set v${S.published.version}</span>`:st==='stale'?`<span class="pill p-amber">Enrolled with claim set v${S.published.version} · re-publish pending</span>`:`<span class="pill p-grey">Awaiting Brand Agent publish</span>`;
+  const li=(t,y)=>`<li><span class="${y?'y':'n'}">${y?'✓':'✗'}</span> ${t}</li>`;
+  const mrow=(m,s)=>`<tr><td data-l="Metric"><b>${m}</b>${s?`<div class="sm">${s}</div>`:''}</td><td data-l="Control">—</td><td data-l="Treated">—</td></tr>`;
+  return `<div class="head"><div><h1>Suitability lift test</h1><p>Does adding post-purchase suitability evidence beat DaVinci's existing enrichment on fit-specific prompts?</p></div><div class="chipsrow"><span class="pill p-violet">Planned · Week 0</span>${enr}</div></div>
+  <div class="grid2 mb">
+   <div class="card arm"><h3>Control · existing enrichment</h3><p class="sm">Matched product clusters. Not a raw catalog.</p><ul>${li('Product catalog',1)}${li('Bazaarvoice reviews',1)}${li('PCM context',1)}${li('Suitability Evidence',0)}</ul></div>
+   <div class="card arm"><h3>Treated · existing enrichment + Suitability Evidence</h3><p class="sm">Alpine Shell cluster plus matched clusters.</p><ul>${li('Product catalog',1)}${li('Bazaarvoice reviews',1)}${li('PCM context',1)}${li('Suitability Evidence',1)}</ul></div>
+  </div>
+  <div class="card mb"><ul class="kv"><li><span>Prompt set</span><span><span class="mono">FIT-PS-01</span> fit-specific prompts, plus generic prompts as a comparison</span></li>
+   <li><span>Platforms</span><span><span class="gpt">●</span> ChatGPT · <span class="gem">●</span> Google AI Mode</span></li>
+   <li><span>Prediction</span><span>Lift on fit-specific prompts; no change on generic; fewer unsuitable recommendations</span></li></ul></div>
+  <div class="card mb"><h2>Metrics</h2><div class="scroll"><table class="stack"><thead><tr><th>Metric</th><th>Control</th><th>Treated</th></tr></thead><tbody>
+   ${mrow('Suitable recommendation rate on fit-specific needs','Primary · recommended as suitable, not merely mentioned')}${mrow('Unsuitable recommendation rate','Guardrail')}${mrow('Purchase-link presence','Reported separately')}</tbody></table></div></div>
+  <h2 style="margin:0 0 10px">Decision gates</h2>
+  <div class="gates mb"><div class="gate"><div class="w">Week 3</div><p>Does the new evidence beat existing enrichment and neutral text of equal length in a controlled test?</p></div>
+   <div class="gate"><div class="w">Week 8</div><p>Is the new guidance reproducibly reflected in live answers on both platforms?</p></div>
+   <div class="gate"><div class="w">Month 6</div><p>Has it hit the agreed lift target, with no rise in unsuitable recommendations?</p></div></div>
+  <div class="empty"><div><b>No results yet.</b><br>First readout after the week 3 gate.</div></div>
+  <p class="note">Planned experiment. No live agent testing has been run, and no results are shown.</p>
+  <div class="next"><button class="btn sec" data-act="go:insights">Back to Fit-specific prompts</button></div>`;
+}
+
+const VIEWS={insights:[['Product Discovery Insights','Fit-specific prompts'],vInsights],pcm:[['Agentic Discoverability Engine','Product Context Memory','Ridgeline Alpine Shell'],vPcm],'brand-agent':[['Brand Agent','Claim activation'],vBrand],experiment:[['Product Discovery Insights','Experiments','Suitability lift test'],vExp]};
+const STEPS=[['insights','1 · Find the gap'],['pcm','2 · Govern the evidence'],['brand-agent','3 · Activate'],['experiment','4 · Prove it']];
+const cur=()=>{const h=location.hash.slice(1);return VIEWS[h]?h:'insights'};
+
+function render(){
+  const v=cur(),[cr,fn]=VIEWS[v];
+  main.innerHTML=`<div class="crumbs">${cr.map((c,i)=>i===cr.length-1?`<b>${c}</b>`:c+' ›').join(' ')}</div>
+  <div class="walk" aria-label="Walkthrough">${STEPS.map(s=>`<a href="#${s[0]}" class="${s[0]===v?'on':''}">${s[1]}</a>`).join('')}</div>${fn()}`;
+  document.querySelectorAll('.side a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+}
+const goto=v=>{if(cur()===v&&location.hash==='#'+v){render();window.scrollTo(0,0)}else location.hash=v};
+
+function act(a,id){
+  const c=S.claims.find(x=>x.id===id);
+  if(a==='approve'&&c&&c.status==='ready'){c.status='approved';S.version++;toast('Approved. Claim set v'+S.version+'.')}
+  else if(a==='approveAll'){const r=S.claims.filter(x=>x.status==='ready');if(r.length){r.forEach(x=>x.status='approved');S.version++;toast('Approved. Claim set v'+S.version+'.')}}
+  else if(a==='edit'&&c){const was=c.status;c.status='editing';edit[id]={draft:c.text,issues:null};if(was==='approved'){S.version++;toast('Approval cleared. Edited wording must pass re-check.')}}
+  else if(a==='strong'&&edit[id]){edit[id].draft=STRONG;edit[id].issues=null}
+  else if(a==='recheck'&&edit[id]){const ta=document.getElementById('ta-'+id);if(ta)edit[id].draft=ta.value;const r=check(c,edit[id].draft);
+    if(r.pass){c.text=r.match;c.status='ready';delete edit[id];toast('Re-check passed. Ready for approval.')}else{edit[id].issues=r.issues;toast('Blocked: '+r.issues.length+' issue'+(r.issues.length>1?'s':'')+' found.')}}
+  else if(a==='revert'&&c){c.text=c.valid[0];c.status='ready';delete edit[id];toast('Reverted to evidence-backed wording.')}
+  else if(a==='cancel'&&c){c.status='ready';delete edit[id]}
+  else if(a==='legal')toast('Sent to Ridgeline legal for review (simulated).');
+  else if(a==='alt'&&c){c.status='ready';c.text=T3A;toast('Permitted alternative is now a draft, ready for approval.')}
+  else if(a==='publish'&&approved().length){S.published={sig:sig(),version:S.version};toast('Published via Brand Agent (simulated).')}
+  else if(a==='go'){goto(id);return}
+  const y=window.scrollY;render();window.scrollTo(0,y);
+  if(a==='edit'||a==='strong'){const ta=document.getElementById('ta-'+id);if(ta)ta.focus()}
+}
+main.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const [a,id]=b.dataset.act.split(':');act(a,id)});
+main.addEventListener('input',e=>{const t=e.target.closest('textarea[data-draft]');if(t&&edit[t.dataset.draft])edit[t.dataset.draft].draft=t.value});
+document.getElementById('reset').addEventListener('click',()=>{S=fresh();edit={};toast('Demo reset.');goto('insights')});
+window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+render();
+}
+</script>
+</body>
+</html>
