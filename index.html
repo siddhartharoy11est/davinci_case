@@ -202,14 +202,14 @@ mark{background:#ece3ff;color:#3a179b;border-radius:4px;padding:0 2px}
 <script>
 {
 const T1='Room for a thin base layer underneath in your usual size.';
-const T2='Between waist sizes? Go up, not down.';
+const T2='Between waist sizes? Most buyers who changed size went up and kept it.';
 const T3P='True to size, including for athletic thighs.';
 const T3N='Not suitable for athletic thighs.';
 const T3A='Athletic thighs? Compare the thigh measurement: 60 cm in a 32 and 63 cm in a 34.';
-const T4='Tall? Choose the Long inseam (86 cm).';
+const T4='Between Regular and Long? Go Long (86 cm).';
 const STRONG='Room for any thermals underneath. Fewer than 2% of buyers return it for fit.';
 const BASE='Stretch trekking pant with a water-repellent finish, articulated knees and three inseams.';
-const Q={c1:'Can I wear a base layer underneath?',c2:'Should I size up or down if I am between sizes?',c3:'Will these fit athletic thighs?',c4:'Which inseam should I choose if I am tall?'};
+const Q={c1:'Can I wear a base layer underneath?',c2:'Should I size up or down if I am between sizes?',c3:'Will these fit athletic thighs?',c4:'Which inseam should I choose if I am between Regular and Long?'};
 const ALLOWED=['60','63','32','34','86'];
 const CONTRA={layer:'Contradicted: 9 of 88 base-layer reviewers found their usual size tight',size:'Contradicted: 9 of 138 waist-size changes went down',thigh:'Contradicted: 31 of 64 athletic-build reviewers found their usual size tight',tall:'Contradicted: 5 of 26 inseam changes went from Long to Regular'};
 const HEAVY='Not covered: two-sided data covers thin base layers only, not heavy layers';
@@ -218,10 +218,10 @@ const REVIEW="Further evidence review required: this wording hasn't been validat
 const POLICY_RE=/\b(returns?|returned|exchanges?|exchanged|refunds?|rates?)\b/i;
 
 const fresh=()=>({version:0,published:null,claims:[
- {id:'c1',need:'Base layer underneath',group:'layer',kind:'How common · two-sided',scope:'pw',text:T1,valid:[T1],status:'ready',ok:['88 reviewers wore a base layer underneath','79 fine in their usual size','9 tight · 10%, under the 15% limit','Gen 2 only'],ev:'88 verified Gen 2 reviewers say they wore a base layer underneath: 79 were comfortable in their usual size, 9 found it tight. Two-sided evidence supports guidance within the observed customer sample. It does not establish population-wide fit rates.'},
+ {id:'c1',need:'Base layer underneath',group:'layer',kind:'How common · two-sided',scope:'ns',text:T1,valid:[T1],status:'ready',ok:['88 reviewers wore a base layer underneath','79 fine in their usual size','9 tight · 10%, under the 15% limit','Gen 2 only'],ev:'88 verified Gen 2 reviewers say they wore a base layer underneath: 79 were comfortable in their usual size, 9 found it tight. Two-sided evidence supports guidance within the observed customer sample. It does not establish population-wide fit rates.'},
  {id:'c2',need:'Between waist sizes',group:'size',kind:'Direction',scope:'pw',text:T2,valid:[T2],status:'ready',ok:['138 waist-size changes','129 went up · 93%','118 of 129 kept the larger size','Gen 2 only'],ev:'Of 138 Gen 2 waist-size changes, 129 went up and 9 went down, and 118 of the 129 kept the larger size. This shows which way buyers correct their size and that the correction held. It does not say how many buyers needed to.'},
- {id:'c3',need:'Athletic thighs',group:'thigh',kind:'Measurement + direction',scope:'ns',text:T3A,valid:[T3A],status:'refused',ok:['Measurement guidance from the Gen 2 spec sheet','Sizing-up evidence for this group (12 people) is below the minimum, so no size advice','Gen 2 only'],ev:'64 verified Gen 2 reviewers describe an athletic build: 21 were fine in their usual size, 12 sized up and were happy, 31 found their usual size tight. Separately, 58 orders were returned as tight through the thigh (2.3% of 2,480 units). Returns show the problem exists, not how common it is.'},
- {id:'c4',need:'Tall · long legs',group:'tall',kind:'Direction + measurement',scope:'ns',text:T4,valid:[T4],status:'ready',ok:['26 inseam changes','21 went Regular to Long · 81%','18 of 21 kept the Long','Long inseam 86 cm (spec)','Gen 2 only'],ev:'Of 26 Gen 2 inseam changes, 21 went from Regular to Long and 5 the other way; 18 of the 21 kept the Long. The Long inseam measures 86 cm on the Gen 2 spec sheet.'},
+ {id:'c3',need:'Athletic thighs',group:'thigh',kind:'Measurement',scope:'ns',text:T3A,valid:[T3A],status:'refused',ok:['Measurement guidance from the Gen 2 spec sheet','Sizing-up evidence for this group (12 people) is below the minimum, so no size advice','Gen 2 only'],ev:'64 verified Gen 2 reviewers describe an athletic build: 21 were fine in their usual size, 12 sized up and were happy, 31 found their usual size tight. Separately, 58 orders were returned as tight through the thigh (2.3% of 2,480 units). Returns show the problem exists, not how common it is.'},
+ {id:'c4',need:'Between inseams',group:'tall',kind:'Direction + measurement',scope:'pw',text:T4,valid:[T4],status:'ready',ok:['26 inseam changes','21 went Regular to Long · 81%','18 of 21 kept the Long','Long inseam 86 cm (spec)','Gen 2 only'],ev:'Of 26 Gen 2 inseam changes, 21 went from Regular to Long and 5 the other way; 18 of the 21 kept the Long. The Long inseam measures 86 cm on the Gen 2 spec sheet.'},
  {id:'c5',need:'Over hiking boots',status:'held'}
 ]});
 let S=fresh();
@@ -265,7 +265,7 @@ function vInsights(){
    ['Base layer underneath','hiking pants I can wear thermals under for winter treks','Low','Not seen','Supported · two-sided','p-green'],
    ['Between waist sizes','trekking pants when I am between waist sizes','Low','Low','Size direction','p-violet'],
    ['Athletic thighs',"hiking pants for muscular thighs that aren't tight",'Not seen','Low','Measurement guidance','p-violet'],
-   ['Tall · long legs','hiking pants with a long inseam for tall people','Low','Not seen','Size direction','p-violet'],
+   ['Between inseams','trekking pants when I am between Regular and Long inseam','Low','Not seen','Size direction','p-violet'],
    ['Over hiking boots','trekking pants that fit over boots','Low','Low','Needs two-sided data','p-grey']];
   return `<div class="head"><div><h1>Fit-specific prompts</h1><p>Where products win and lose on AI shopping agents, broken down by shopper fit need.</p></div></div>
   <div class="card mb"><div class="chipsrow"><span class="sm"><b>Flagged products: 4</b></span>
@@ -388,7 +388,7 @@ function vExp(){
     <li><span>Prompts</span><span><span class="mono">FIT-PS-02</span> across four need types</span></li><li><span>Platforms</span><span><span class="gpt">●</span> ChatGPT · <span class="gem">●</span> Google AI Mode</span></li></ul></div>
   </div>
   <div class="card mb"><h2>Need types and prediction</h2><div class="scroll"><table class="stack"><thead><tr><th>Need type</th><th>Example</th><th>Prediction</th></tr></thead><tbody>
-   <tr><td data-l="Need type"><b>Fits with a size change</b></td><td data-l="Example" class="sm">athletic thighs, tall</td><td data-l="Prediction"><span class="pill p-green">More suitable recommendations</span></td></tr>
+   <tr><td data-l="Need type"><b>Fits with a size change</b></td><td data-l="Example" class="sm">between waist sizes, between inseams</td><td data-l="Prediction"><span class="pill p-green">More suitable recommendations</span></td></tr>
    <tr><td data-l="Need type"><b>Fits as-is</b></td><td data-l="Example" class="sm">base layer underneath</td><td data-l="Prediction"><span class="pill p-grey">No drop</span></td></tr>
    <tr><td data-l="Need type"><b>Unrelated needs</b></td><td data-l="Example" class="sm">quick-drying for travel</td><td data-l="Prediction"><span class="pill p-grey">No drop</span></td></tr>
    <tr><td data-l="Need type"><b>Doesn't fit</b></td><td data-l="Example" class="sm">winter mountaineering</td><td data-l="Prediction"><span class="pill p-amber">Fewer unsuitable recommendations</span></td></tr></tbody></table></div></div>
