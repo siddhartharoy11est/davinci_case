@@ -218,10 +218,10 @@ const REVIEW="Further evidence review required: this wording hasn't been validat
 const POLICY_RE=/\b(returns?|returned|exchanges?|exchanged|refunds?|rates?)\b/i;
 
 const fresh=()=>({version:0,published:null,claims:[
- {id:'c1',need:'Base layer underneath',group:'layer',kind:'How common · two-sided',scope:'pw',text:T1,valid:[T1],status:'ready',ok:['88 reviewers wore a base layer underneath','79 fine in their usual size','9 tight · 10%, under the 15% limit','Gen 2 only'],ev:'88 verified Gen 2 reviewers say they wore a base layer underneath: 79 were comfortable in their usual size, 9 found it tight. This population includes happy buyers, so the share is meaningful.'},
- {id:'c2',need:'Between waist sizes',group:'size',kind:'Direction',scope:'pw',text:T2,valid:[T2],status:'ready',ok:['138 waist-size changes','129 went up · 93%','Gen 2 only'],ev:'Of 138 Gen 2 waist-size changes, 129 went up and 9 went down. This shows which way buyers correct their size. It does not say how many buyers needed to.'},
+ {id:'c1',need:'Base layer underneath',group:'layer',kind:'How common · two-sided',scope:'pw',text:T1,valid:[T1],status:'ready',ok:['88 reviewers wore a base layer underneath','79 fine in their usual size','9 tight · 10%, under the 15% limit','Gen 2 only'],ev:'88 verified Gen 2 reviewers say they wore a base layer underneath: 79 were comfortable in their usual size, 9 found it tight. Two-sided evidence supports guidance within the observed customer sample. It does not establish population-wide fit rates.'},
+ {id:'c2',need:'Between waist sizes',group:'size',kind:'Direction',scope:'pw',text:T2,valid:[T2],status:'ready',ok:['138 waist-size changes','129 went up · 93%','118 of 129 kept the larger size','Gen 2 only'],ev:'Of 138 Gen 2 waist-size changes, 129 went up and 9 went down, and 118 of the 129 kept the larger size. This shows which way buyers correct their size and that the correction held. It does not say how many buyers needed to.'},
  {id:'c3',need:'Athletic thighs',group:'thigh',kind:'Measurement + direction',scope:'ns',text:T3A,valid:[T3A],status:'refused',ok:['Uses Gen 2 spec measurements','12 of 64 athletic-build reviewers sized up and were happy','Gen 2 only'],ev:'64 verified Gen 2 reviewers describe an athletic build: 21 were fine in their usual size, 12 sized up and were happy, 31 found their usual size tight. Separately, 58 orders were returned as tight through the thigh (2.3% of 2,480 units). Returns show the problem exists, not how common it is.'},
- {id:'c4',need:'Tall · long legs',group:'tall',kind:'Direction + measurement',scope:'ns',text:T4,valid:[T4],status:'ready',ok:['26 inseam changes','21 went Regular to Long · 81%','Long inseam 86 cm (spec)','Gen 2 only'],ev:'Of 26 Gen 2 inseam changes, 21 went from Regular to Long and 5 the other way. The Long inseam measures 86 cm on the Gen 2 spec sheet.'},
+ {id:'c4',need:'Tall · long legs',group:'tall',kind:'Direction + measurement',scope:'ns',text:T4,valid:[T4],status:'ready',ok:['26 inseam changes','21 went Regular to Long · 81%','18 of 21 kept the Long','Long inseam 86 cm (spec)','Gen 2 only'],ev:'Of 26 Gen 2 inseam changes, 21 went from Regular to Long and 5 the other way; 18 of the 21 kept the Long. The Long inseam measures 86 cm on the Gen 2 spec sheet.'},
  {id:'c5',need:'Over hiking boots',status:'held'}
 ]});
 let S=fresh();
@@ -323,16 +323,16 @@ function vPcm(){
     ${bars([['Waist size up',129],['Waist size down',9],['Inseam Regular to Long',21],['Inseam Long to Regular',5]])}
     <h4>Fit-tagged returns</h4>${bars([['Tight through the thigh',58],['Too short',19],['Waist too big',14],['Tight over thermals',11],['Too long',6]])}
     <div class="bias">Thigh-related returns are 58 of 2,480 units (2.3%). That says the issue exists, not how many athletic buyers were happy.</div>
-    <div class="split"><h4>Two-sided fit evidence · includes happy buyers</h4>
+    <div class="split"><h4>Two-sided fit evidence · includes happy buyers, still a self-selected sample</h4>
     <p class="note" style="margin-top:0">Fit rating from 310 Gen 2 reviewers</p>${bars([['True to size',182],['Runs small',104],['Runs large',24]])}
     <p class="note">Reviewers who mention a condition</p>${bars([['Base layer underneath · fine',79],['Base layer underneath · tight',9],['Athletic build · fine in usual size',21],['Athletic build · sized up, happy',12],['Athletic build · usual size tight',31],['Over boots · any mention',7]])}</div>
     <h4>Garment measurements (Gen 2)</h4><table class="meas"><thead><tr><th></th><th>32</th><th>34</th></tr></thead><tbody><tr><td>Thigh</td><td>60 cm</td><td>63 cm</td></tr></tbody></table>
     <p class="note">Inseams: Short 76 cm · Regular 81 cm · Long 86 cm</p>
     <p class="note">Excluded: 1,240 Gen 1 orders (pattern changed Jul 2026) · retailer returns not available.</p></div></div>
   </div>
-  <div class="rules"><div class="rule"><b>Direction</b>From size changes. At least 25, and at least 80% one way.</div>
+  <div class="rules"><div class="rule"><b>Direction</b>From size changes. At least 25, at least 80% one way, and most kept the new size.</div>
    <div class="rule"><b>Measurement</b>From the current-generation spec sheet.</div>
-   <div class="rule"><b>How common · positive or negative</b>Two-sided data only: at least 50 people, no more than 15% contradicting. Never from returns alone.</div>
+   <div class="rule"><b>How common · positive or negative</b>Two-sided data only: at least 50 people, no more than 15% contradicting. Never from returns alone. Guidance within the sample, not a population rate.</div>
    <div class="rule"><b>Resolution</b>Every limitation says what to choose instead: a size, a measurement or another product.</div></div>
   <div class="setbar"><div class="s">${k?`<b>Claim set v${S.version} · ${k} approved claim${k>1?'s':''}</b> · approved by R. Mehta (Ridgeline) · 2 Dec 2026`:'<b>No approved claims yet</b>'}${ready?` · ${ready} ready for approval`:''}</div>
    <button class="btn" data-act="approveAll" ${ready?'':'disabled'}>Approve all ready</button></div>
@@ -360,12 +360,12 @@ function vBrand(){
   const pdp=`<section class="fit-guide">\n  <p class="fit-summary">${pw.join(' ')}</p>\n${ns.length?'  <h3>Fit FAQ</h3>\n  <dl>\n'+ns.map(c=>'    <dt>'+Q[c.id]+'</dt>\n    <dd>'+c.text+'</dd>').join('\n')+'\n  </dl>\n':''}</section>`;
   const all=ap.map(c=>c.text).join(' ');
   const clean=!POLICY_RE.test(all)&&!all.includes('%');
-  return `<div class="head"><div><h1>Claim activation</h1><p>Approved guidance goes out through Brand Agent's existing channels, built only from approved wording. Need-scoped guidance stays in question-specific slots, so it can't colour unrelated queries.</p></div></div>
+  return `<div class="head"><div><h1>Claim activation</h1><p>Approved guidance goes out through Brand Agent's existing channels, built only from approved wording. Need-scoped guidance is placed in question-specific fields to reduce the risk of influencing unrelated recommendations. Whether this prevents spillover is tested before rollout.</p></div></div>
   <div class="card mb"><div class="ctop"><h2>Claim set v${S.version} · ${ap.length} claim${ap.length>1?'s':''} · Fellwalker Trek Pant</h2>${btn}</div>
    ${pending?`<p class="note">${pending} claim${pending>1?'s':''} not yet approved in Product Context Memory ${pending>1?'are':'is'} not included.</p>`:''}
    <div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Channel</th><th>Carries</th><th>Status</th><th>Verification</th><th>Agent adoption</th></tr></thead><tbody>${CH.map(row).join('')}</tbody></table></div>
    ${clean?'<div class="okstrip">Outbound check passed: 0 return or exchange figures in any payload.</div>':''}
-   <p class="note">Publishing and verification are simulated in this prototype. Whether agents actually use the guidance, and whether placement prevents spillover, is measured separately.</p></div>
+   <p class="note">Publishing and verification are simulated to show the intended workflow. Real publishing to outside agents waits for the week 3 gate. Whether agents use the guidance, and whether placement prevents spillover, is measured separately.</p></div>
   <div class="card pay"><h2>Payload preview${st==='stale'?' · pending re-publish':''}</h2>
    <details open><summary>ChatGPT product feed · description (product-wide claims only)</summary><div class="body">${esc(BASE)} ${pw.length?`<mark>Fit: ${pw.map(esc).join(' ')}</mark>`:'<span class="note">No product-wide claims approved.</span>'}</div></details>
    <details><summary>Google Merchant Center · question_and_answer</summary><div class="body">${qa}</div></details>
