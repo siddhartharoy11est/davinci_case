@@ -10,7 +10,7 @@
 <style>
 /* VOICE work: an enterprise screen a merchandiser uses every week
    IDEA DaVinci's own product dashboard (PDI tables, tinted KPI cards) with one new PCM tab
-   PICTURE the live claims workspace: outcome evidence, governed claim cards, re-check chips
+   PICTURE the live claims workspace: two evidence types, governed claim cards, re-check chips
    COLOUR lavender-white ground, deep plum bar #24104f, violet #5b2ee5 actions, teal for New, green/amber/red status
    TYPE Geist throughout (sleek SaaS), Geist Mono for SKUs
    LAYOUT plum bar, left module nav, one main column; nav becomes a scroll row under 860px */
@@ -158,6 +158,17 @@ mark{background:#ece3ff;color:#3a179b;border-radius:4px;padding:0 2px}
 .y{color:var(--green);font-weight:700}
 .n{color:#b5afc8;font-weight:700}
 .sm{font-size:13px;color:var(--muted)}
+.rules{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:18px 0 4px}
+.rule{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12.5px;color:var(--muted)}
+.rule b{display:block;color:var(--head);font-size:13px;margin-bottom:2px}
+.tag{display:inline-flex;font-size:11.5px;font-weight:600;border-radius:6px;padding:2px 7px;background:var(--grey-bg);color:var(--muted);margin-left:6px}
+.tag.pw{background:#eef3ff;color:#2f5fe0}.tag.ns{background:var(--teal-bg);color:var(--teal)}
+.split{border-top:1px solid var(--line);margin-top:14px;padding-top:4px}
+.bias{background:#fff6e8;border:1px solid #f3dcb5;color:var(--amber);border-radius:10px;padding:8px 10px;font-size:12.5px;margin-top:8px}
+.refrow{margin-top:8px;padding:10px 12px;border:1px solid #f6d3d9;background:#fff9fa;border-radius:10px}
+.refrow .ctext{margin:2px 0 6px;font-size:15px}
+@media(max-width:860px){.rules{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.rules{grid-template-columns:1fr}}
 #toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,16px);background:var(--plum);color:#fff;padding:10px 16px;border-radius:12px;font-size:13.5px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;max-width:90vw;text-align:center;z-index:5}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
@@ -190,24 +201,28 @@ mark{background:#ece3ff;color:#3a179b;border-radius:4px;padding:0 2px}
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 {
-const T1='Room for a light fleece underneath in your usual size.';
-const T2='Wearing a thick fleece or insulated layer underneath? Consider the next size up and compare the chest measurement (116 cm in M, 122 cm in L).';
-const T3C='True to size, including for broad shoulders.';
-const T3A='Broad shoulders? Compare the shoulder width (46 cm in M, 48 cm in L) or size up.';
-const STRONG='Room for any fleece underneath. Fewer than 3% of buyers return it for fit.';
-const BASE='3-layer waterproof hiking shell for wet hill days.';
-const Q={c1:'Will a light fleece fit underneath?',c2:'What size should I choose for a thick fleece or insulated layer?',c3:'Does it fit broad shoulders?'};
-const ALLOWED=['116','122','46','48'];
-const LAYER='Contradicted: 74 returns and 58 size-up exchanges tight over thick layers';
-const SHOULDER='Contradicted: 94 of 100 matched records report tight shoulders';
+const T1='Room for a thin base layer underneath in your usual size.';
+const T2='Between waist sizes? Go up, not down.';
+const T3P='True to size, including for athletic thighs.';
+const T3N='Not suitable for athletic thighs.';
+const T3A='Athletic thighs? Compare the thigh measurement (60 cm in a 32, 63 cm in a 34) or go up one waist size and use the drawcord.';
+const T4='Tall? Choose the Long inseam (86 cm).';
+const STRONG='Room for any thermals underneath. Fewer than 2% of buyers return it for fit.';
+const BASE='Stretch trekking pant with a water-repellent finish, articulated knees and three inseams.';
+const Q={c1:'Can I wear a base layer underneath?',c2:'Should I size up or down if I am between sizes?',c3:'Will these fit athletic thighs?',c4:'Which inseam should I choose if I am tall?'};
+const ALLOWED=['60','63','32','34','86'];
+const CONTRA={layer:'Contradicted: 9 of 88 base-layer reviewers found their usual size tight',size:'Contradicted: 9 of 138 waist-size changes went down',thigh:'Contradicted: 31 of 64 athletic-build reviewers found their usual size tight',tall:'Contradicted: 5 of 26 inseam changes went from Long to Regular'};
+const HEAVY='Not covered: two-sided data covers thin base layers only, not heavy layers';
+const BIAS="Selection bias: return-led evidence can't show how common this is";
 const REVIEW="Further evidence review required: this wording hasn't been validated against the evidence";
 const POLICY_RE=/\b(returns?|returned|exchanges?|exchanged|refunds?|rates?)\b/i;
 
 const fresh=()=>({version:0,published:null,claims:[
- {id:'c1',need:'Light fleece underneath',group:'layer',text:T1,valid:[T1],status:'ready',ok:['92 matched records','84 support','Conflicts 8 of 92 · under the 15% limit','Gen 3 only'],ev:'92 matched records. 84 verified Gen 3 reviews say a light fleece fits in their usual size, with no fit return. 8 conflict: 5 exchanged up, 3 returned as tight over a light fleece.'},
- {id:'c2',need:'Thick or insulated layer',group:'layer',label:'Limitation guidance',text:T2,valid:[T2],status:'ready',ok:['140 matched records','58 sized up and kept it','Conflicts 8 of 140 · under the limit','Gen 3 only'],ev:'140 matched records. 58 exchanged to the next size up and kept it. 74 returned as tight over a thick layer. 8 kept their usual size with no issue.'},
- {id:'c3',need:'Broad shoulders',group:'shoulder',text:T3A,valid:[T3A],status:'refused',ok:['Uses published measurements only','22 sized up for shoulders and kept it','Gen 3 only'],ev:'100 matched records. 31 returned as tight across the shoulders, 22 exchanged up for shoulders and kept it, 41 verified reviews report tight shoulders, 6 say the shoulders are fine.'},
- {id:'c4',need:'Long arms',status:'held'}
+ {id:'c1',need:'Base layer underneath',group:'layer',kind:'How common · two-sided',scope:'pw',text:T1,valid:[T1],status:'ready',ok:['88 reviewers wore a base layer underneath','79 fine in their usual size','9 tight · 10%, under the 15% limit','Gen 2 only'],ev:'88 verified Gen 2 reviewers say they wore a base layer underneath: 79 were comfortable in their usual size, 9 found it tight. This population includes happy buyers, so the share is meaningful.'},
+ {id:'c2',need:'Between waist sizes',group:'size',kind:'Direction',scope:'pw',text:T2,valid:[T2],status:'ready',ok:['138 waist-size changes','129 went up · 93%','Gen 2 only'],ev:'Of 138 Gen 2 waist-size changes, 129 went up and 9 went down. This shows which way buyers correct their size. It does not say how many buyers needed to.'},
+ {id:'c3',need:'Athletic thighs',group:'thigh',kind:'Measurement + direction',scope:'ns',text:T3A,valid:[T3A],status:'refused',ok:['Uses Gen 2 spec measurements','12 of 64 athletic-build reviewers sized up and were happy','Gen 2 only'],ev:'64 verified Gen 2 reviewers describe an athletic build: 21 were fine in their usual size, 12 sized up and were happy, 31 found their usual size tight. Separately, 58 orders were returned as tight through the thigh (2.3% of 2,480 units). Returns show the problem exists, not how common it is.'},
+ {id:'c4',need:'Tall · long legs',group:'tall',kind:'Direction + measurement',scope:'ns',text:T4,valid:[T4],status:'ready',ok:['26 inseam changes','21 went Regular to Long · 81%','Long inseam 86 cm (spec)','Gen 2 only'],ev:'Of 26 Gen 2 inseam changes, 21 went from Regular to Long and 5 the other way. The Long inseam measures 86 cm on the Gen 2 spec sheet.'},
+ {id:'c5',need:'Over hiking boots',status:'held'}
 ]});
 let S=fresh();
 let edit={};
@@ -220,6 +235,7 @@ const norm=s=>s.toLowerCase().replace(/\s+/g,' ').trim().replace(/\.+$/,'');
 const approved=()=>S.claims.filter(c=>c.status==='approved');
 const sig=()=>approved().map(c=>c.id+':'+c.text).join('|');
 const pubState=()=>!approved().length?'none':!S.published?'ready':S.published.sig===sig()?'live':'stale';
+const scopeTag=sc=>sc==='pw'?'<span class="tag pw">Product-wide</span>':'<span class="tag ns">Need-scoped</span>';
 
 function check(c,t){
   const issues=[];
@@ -227,10 +243,11 @@ function check(c,t){
   const rest=t.replace(/(\d+(?:\.\d+)?)\s*%/g,' ');
   const nums=[...new Set([...rest.matchAll(/\d+(?:\.\d+)?/g)].map(m=>m[0]).filter(n=>!ALLOWED.includes(n)))];
   let contra=null;
-  if(/\b(thick|insulated|puffy|down)\b/i.test(t)&&/\b(usual size|true to size|no need to size up)\b/i.test(t))contra=LAYER;
-  else if(/\bbroad shoulders\b/i.test(t)&&/\b(true to size|usual size)\b/i.test(t))contra=SHOULDER;
-  else if(/\b(any|all|every|always|never|guaranteed|perfectly)\b/i.test(t))contra=c.group==='shoulder'?SHOULDER:LAYER;
+  if(/\b(athletic|muscular|thighs?)\b/i.test(t)&&/\b(usual size|true to size)\b/i.test(t))contra=CONTRA.thigh;
+  else if(/\b(heavy|thick|insulated|fleece)\b/i.test(t)&&/\b(usual size|true to size)\b/i.test(t))contra=HEAVY;
+  else if(/\b(any|all|every|always|never|guaranteed|perfectly)\b/i.test(t))contra=CONTRA[c.group];
   if(contra)issues.push(contra);
+  if(/\b(not suitable|not for|avoid|runs tight|too tight|runs small)\b/i.test(t))issues.push(BIAS);
   if(POLICY_RE.test(t)||t.includes('%'))issues.push('Policy: return and exchange rates are never published');
   pct.forEach(p=>issues.push('Not in evidence: '+p));
   nums.forEach(n=>issues.push('Not in evidence: '+n));
@@ -240,74 +257,83 @@ function check(c,t){
 }
 
 const lock='<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M6 10V8a6 6 0 0 1 12 0v2h1v12H5V10h1zm2 0h8V8a4 4 0 0 0-8 0v2z"/></svg>';
-const jacket='<svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="12" fill="#e6f0eb"/><path d="M19 12l7-2 7 2 7 6 2 22h-6l-1-13v15H18V27l-1 13h-6l2-22z" fill="#2f6b5a"/><path d="M20 12q6-8 12 0" fill="none" stroke="#2f6b5a" stroke-width="3"/><path d="M26 13v29" stroke="#cfe3da" stroke-width="1.5"/></svg>';
-
+const pant='<svg width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="12" fill="#e9eef6"/><rect x="16" y="9" width="20" height="5" rx="1.5" fill="#2c3d59"/><path d="M16 14h20l2 29h-7l-5-20-5 20h-7z" fill="#3d5478"/><path d="M26 14v8" stroke="#c9d6ea" stroke-width="1.5"/><path d="M19 30h5M28 30h5" stroke="#c9d6ea" stroke-width="1.2"/></svg>';
 const lvl=x=>x==='Strong'?`<span class="pill p-green"><i class="dot"></i>Strong</span>`:x==='Low'?`<span class="pill p-amber"><i class="dot"></i>Low</span>`:`<span class="pill p-red"><i class="dot"></i>Not seen</span>`;
 
 function vInsights(){
   const rows=[
-   ['Light fleece underneath','waterproof hiking jacket with room for a fleece underneath','Low','Not seen','Supports','p-green'],
-   ['Thick or insulated layer','rain shell I can wear over a puffy','Not seen','Low','Limitation','p-amber'],
-   ['Broad shoulders',"rain jacket that isn't tight across the shoulders",'Low','Low','Misfit','p-red'],
-   ['Long arms','rain jacket with long sleeves for tall people','Low','Not seen','Not enough evidence','p-grey']];
+   ['Base layer underneath','hiking pants I can wear thermals under for winter treks','Low','Not seen','Supported · two-sided','p-green'],
+   ['Between waist sizes','trekking pants that run true to size','Low','Low','Size direction','p-violet'],
+   ['Athletic thighs',"hiking pants for muscular thighs that aren't tight",'Not seen','Low','Measurement guidance','p-violet'],
+   ['Tall · long legs','hiking pants with a long inseam for tall people','Low','Not seen','Size direction','p-violet'],
+   ['Over hiking boots','trekking pants that fit over boots','Low','Low','Needs two-sided data','p-grey']];
   return `<div class="head"><div><h1>Fit-specific prompts</h1><p>Where products win and lose on AI shopping agents, broken down by shopper fit need.</p></div></div>
   <div class="card mb"><div class="chipsrow"><span class="sm"><b>Flagged products: 4</b></span>
-   <span class="pchip on">Ridgeline Alpine Shell · <span class="mono">RDG-AS-301</span></span>
-   <span class="pchip" title="Not part of this demo">Ridgeback Insulated Jacket</span><span class="pchip" title="Not part of this demo">Trailhead Softshell</span><span class="pchip" title="Not part of this demo">Fellwalker Trousers</span></div></div>
+   <span class="pchip on">Ridgeline Fellwalker Trek Pant · <span class="mono">RDG-FW-214</span></span>
+   <span class="pchip" title="Not part of this demo">Alpine Shell</span><span class="pchip" title="Not part of this demo">Ridgeback Insulated Jacket</span><span class="pchip" title="Not part of this demo">Trailhead Softshell</span></div></div>
   <div class="kpis"><div class="kpi k1"><div class="l">Branded prompts</div><div class="v">Strong</div></div>
    <div class="kpi k2"><div class="l">Fit-specific prompts</div><div class="v">Low</div></div>
-   <div class="kpi k3"><div class="l">Fit needs with post-purchase evidence</div><div class="v">3 of 4</div></div></div>
-  <div class="card"><h2>Ridgeline Alpine Shell · fit needs</h2>
+   <div class="kpi k3"><div class="l">Fit needs with usable evidence</div><div class="v">4 of 5</div></div></div>
+  <div class="card"><h2>Ridgeline Fellwalker Trek Pant · fit needs</h2>
   <div class="scroll"><table class="stack"><thead><tr><th>Shopper need</th><th>Example prompt</th><th><span class="gpt">● </span>ChatGPT</th><th><span class="gem">● </span>Google AI Mode</th><th>Post-purchase evidence<span class="new">New</span></th></tr></thead><tbody>
   ${rows.map(r=>`<tr><td data-l="Shopper need"><b>${r[0]}</b></td><td data-l="Example prompt" class="sm">"${esc(r[1])}"</td><td data-l="ChatGPT">${lvl(r[2])}</td><td data-l="Google AI Mode">${lvl(r[3])}</td><td data-l="Post-purchase evidence"><span class="pill ${r[5]}">${r[4]}</span></td></tr>`).join('')}
   </tbody></table></div>
   <p class="note">Visibility levels are illustrative and shown as words, never percentages.</p></div>
-  <div class="callout"><span><b>Suitability Evidence can draft fit guidance for 3 of 4 needs.</b> <span class="sm">From Ridgeline's own post-purchase outcomes.</span></span><button class="btn" data-act="go:pcm">Open in Product Context Memory →</button></div>`;
+  <div class="callout"><span><b>Suitability Evidence can draft fit guidance for 4 of 5 needs.</b> <span class="sm">Each one tells the shopper what to choose, not just what to avoid.</span></span><button class="btn" data-act="go:pcm">Open in Product Context Memory →</button></div>`;
 }
 
 const bars=(arr)=>{const m=Math.max(...arr.map(a=>a[1]));return `<div class="bars">${arr.map(a=>`<div class="bar"><div class="t"><i style="width:${(a[1]/m*100).toFixed(1)}%"></i><span>${a[0]}</span></div><b>${a[1]}</b></div>`).join('')}</div>`};
 
 function claimCard(c){
-  if(c.status==='held')return `<div class="claim held"><div class="ctop"><span class="need">${c.need}</span><span class="pill p-grey">Held · not enough evidence</span></div><p class="note">9 matched records, below the minimum of 50. No claim drafted.</p></div>`;
+  if(c.status==='held')return `<div class="claim held"><div class="ctop"><span class="need">${c.need}</span><span class="pill p-grey">Held · needs two-sided data</span></div><p class="note">Only 7 reviewers mention wearing them over boots, below the minimum of 50. No claim drafted. A fit-feedback brief can go to the review partner.</p></div>`;
   const ev=`<details class="ev"><summary>Evidence behind this claim</summary><p>${c.ev}</p></details>`;
   const okChips=`<div class="chips">${c.ok.map(o=>`<span class="chip c-ok">✓ ${o}</span>`).join('')}</div>`;
-  const label=c.label?` <span class="pill p-teal">${c.label}</span>`:'';
-  if(c.status==='refused')return `<div class="claim refused"><div class="ctop"><span class="need">${c.need}</span><span class="pill p-red">Refused · candidate from existing "regular fit" copy</span></div>
-   <div class="ctext struck">${T3C}</div><div class="chips"><span class="chip c-bad">✗ ${SHOULDER}</span></div>${ev}
-   <div class="alt"><span><b>Permitted alternative:</b> ${T3A}</span><button class="btn sec" data-act="alt:c3">Use alternative</button></div></div>`;
+  const kind=`<span class="tag">${c.kind}</span>${scopeTag(c.scope)}`;
+  if(c.status==='refused')return `<div class="claim refused"><div class="ctop"><span class="need">${c.need}${kind}</span><span class="pill p-red">2 candidates refused · same bar both ways</span></div>
+   <div class="refrow"><span class="need">From existing "true to size" copy · too positive</span><div class="ctext struck">${T3P}</div><div class="chips"><span class="chip c-bad">✗ ${CONTRA.thigh}</span></div></div>
+   <div class="refrow"><span class="need">From 58 thigh-related returns · too negative</span><div class="ctext struck">${T3N}</div><div class="chips"><span class="chip c-bad">✗ ${BIAS}</span><span class="chip c-bad">✗ Two-sided data: 33 of 64 athletic-build reviewers were happy</span></div></div>
+   ${ev}<div class="alt"><span><b>Permitted alternative (resolves the fit):</b> ${T3A}</span><button class="btn sec" data-act="alt:c3">Use alternative</button></div></div>`;
   if(c.status==='editing'){
     const e=edit[c.id];
     const chips=e.issues?`<div class="chips">${e.issues.map(i=>`<span class="chip ${i===REVIEW?'c-warn':'c-bad'}">${i===REVIEW?'!':'✗'} ${esc(i)}</span>`).join('')}</div>`:'<p class="note">Edited wording must pass re-check before it can be approved.</p>';
-    return `<div class="claim editing"><div class="ctop"><span class="need">${c.need}</span><span class="pill p-amber">${e.issues?'Blocked · cannot be approved':'Needs re-check'}</span></div>
+    return `<div class="claim editing"><div class="ctop"><span class="need">${c.need}${kind}</span><span class="pill p-amber">${e.issues?'Blocked · cannot be approved':'Needs re-check'}</span></div>
     <textarea id="ta-${c.id}" data-draft="${c.id}" aria-label="Claim wording">${esc(e.draft)}</textarea>${chips}
     <div class="acts">${c.id==='c1'?`<button class="btn sec" data-act="strong:c1">Try a stronger claim</button>`:''}<button class="btn" data-act="recheck:${c.id}">Re-check</button><button class="btn" disabled>Approve</button>${e.issues?`<button class="btn ghost" data-act="revert:${c.id}">Revert to evidence-backed wording</button>`:`<button class="btn ghost" data-act="cancel:${c.id}">Cancel</button>`}</div></div>`;
   }
   const appr=c.status==='approved';
-  return `<div class="claim ${c.status}"><div class="ctop"><span class="need">${c.need}${label}</span><span class="pill ${appr?'p-green':'p-violet'}">${appr?'Approved':'Ready for approval'}</span></div>
+  return `<div class="claim ${c.status}"><div class="ctop"><span class="need">${c.need}${kind}</span><span class="pill ${appr?'p-green':'p-violet'}">${appr?'Approved':'Ready for approval'}</span></div>
    <div class="ctext">${esc(c.text)}</div>${okChips}${ev}
    <div class="acts">${appr?'':`<button class="btn" data-act="approve:${c.id}">Approve</button>`}<button class="btn sec" data-act="edit:${c.id}">Edit</button><button class="btn ghost" data-act="legal:${c.id}">Send to legal</button></div></div>`;
 }
 
 function vPcm(){
   const k=approved().length,ready=S.claims.filter(c=>c.status==='ready').length;
-  return `<div class="prodbar">${jacket}<div><h1>Ridgeline Alpine Shell</h1><div class="chipsrow"><span class="mono">RDG-AS-301</span><span class="pill p-violet">Gen 3 · pattern updated Aug 2026</span><span class="sm">3-layer waterproof hiking shell</span></div></div></div>
+  return `<div class="prodbar">${pant}<div><h1>Ridgeline Fellwalker Trek Pant</h1><div class="chipsrow"><span class="mono">RDG-FW-214</span><span class="pill p-violet">Gen 2 · pattern updated Jul 2026</span><span class="sm">Stretch trekking pant · Short, Regular, Long inseams</span></div></div></div>
   <div class="tabs" role="tablist"><span>Specs and attributes</span><span>Reviews (Bazaarvoice)</span><span>Shopper needs</span><span class="on">Suitability Evidence<span class="new">New</span></span></div>
   <div class="grid2 pcmgrid">
    <div class="card panel"><h3>What PCM knows today</h3><div class="pbody">
-    <ul class="kv"><li><span>Specs</span><span>3-layer waterproof shell, regular fit, "designed for layering"</span></li>
-    <li><span>Reviews (Bazaarvoice)</span><span>1,340 · 4.4 stars · 296 for Gen 3</span></li>
-    <li><span>Known shopper needs</span><span>Hiking, rain, layering</span></li>
+    <ul class="kv"><li><span>Specs</span><span>Stretch softshell, water-repellent finish, slim tapered fit, articulated knees</span></li>
+    <li><span>Reviews (Bazaarvoice)</span><span>1,120 · 4.3 stars · 310 for Gen 2</span></li>
+    <li><span>Known shopper needs</span><span>Hiking, trekking, travel</span></li>
     <li><span>Sources</span><span>Product catalog, reviews, existing enrichment</span></li></ul>
-    <div class="gapn">No verified guidance on layering or shoulder fit.</div></div></div>
-   <div class="card panel newp"><h3>What happened after purchase <span class="lock">${lock} Internal only · never published</span></h3><p class="hint">Scroll for exchanges, returns and measurements ↓</p><div class="pbody">
-    <p class="note" style="margin-top:0">ridgeline.com orders, returns and exchanges · DTC only · CSV export · Gen 3 orders 1 Aug to 31 Oct 2026 · return windows closed · 2,140 units delivered</p>
-    <h4>Size exchanges · 186</h4>${bars([['M to L',112],['S to M',41],['L to XL',21],['L to M',12]])}
-    <h4>Exchange reasons</h4>${bars([['Tight over thick or insulated layer',58],['Tight across shoulders',22],['Other or untagged',106]])}
-    <h4>Fit-tagged returns</h4>${bars([['Tight over thick or insulated layer',74],['Tight across shoulders',31],['Too big',18],['Sleeves short',9],['Tight over light fleece',3]])}
-    <h4>Garment measurements (Gen 3)</h4><table class="meas"><thead><tr><th></th><th>M</th><th>L</th></tr></thead><tbody><tr><td>Chest</td><td>116 cm</td><td>122 cm</td></tr><tr><td>Shoulder</td><td>46 cm</td><td>48 cm</td></tr></tbody></table>
-    <p class="note">Excluded: 1,102 Gen 2 orders (pattern changed Aug 2026) · retailer returns not available.</p>
-    <p class="note">A matched record is one order, deduplicated across returns, exchanges and verified-purchaser reviews. Minimum 50 per claim. A claim is blocked if more than 15% of its records conflict.</p></div></div>
+    <div class="gapn">No verified guidance on layering, thigh fit or which inseam to choose.</div></div></div>
+   <div class="card panel newp"><h3>What happened after purchase <span class="lock">${lock} Internal only · never published</span></h3><p class="hint">Scroll for both evidence types and measurements ↓</p><div class="pbody">
+    <p class="note" style="margin-top:0">ridgeline.com orders, returns and exchanges · DTC only · CSV export · Gen 2 orders 1 Jul to 31 Oct 2026 · return windows closed · 2,480 units delivered</p>
+    <h4>Problem-led outcomes · used for direction, never for how common</h4>
+    ${bars([['Waist size up',129],['Waist size down',9],['Inseam Regular to Long',21],['Inseam Long to Regular',5]])}
+    <h4>Fit-tagged returns</h4>${bars([['Tight through the thigh',58],['Too short',19],['Waist too big',14],['Tight over thermals',11],['Too long',6]])}
+    <div class="bias">Thigh-related returns are 58 of 2,480 units (2.3%). That says the issue exists, not how many athletic buyers were happy.</div>
+    <div class="split"><h4>Two-sided fit evidence · includes happy buyers</h4>
+    <p class="note" style="margin-top:0">Fit rating from 310 Gen 2 reviewers</p>${bars([['True to size',182],['Runs small',104],['Runs large',24]])}
+    <p class="note">Reviewers who mention a condition</p>${bars([['Base layer underneath · fine',79],['Base layer underneath · tight',9],['Athletic build · fine in usual size',21],['Athletic build · sized up, happy',12],['Athletic build · usual size tight',31],['Over boots · any mention',7]])}</div>
+    <h4>Garment measurements (Gen 2)</h4><table class="meas"><thead><tr><th></th><th>32</th><th>34</th></tr></thead><tbody><tr><td>Thigh</td><td>60 cm</td><td>63 cm</td></tr></tbody></table>
+    <p class="note">Inseams: Short 76 cm · Regular 81 cm · Long 86 cm</p>
+    <p class="note">Excluded: 1,240 Gen 1 orders (pattern changed Jul 2026) · retailer returns not available.</p></div></div>
   </div>
+  <div class="rules"><div class="rule"><b>Direction</b>From size changes. At least 25, and at least 80% one way.</div>
+   <div class="rule"><b>Measurement</b>From the current-generation spec sheet.</div>
+   <div class="rule"><b>How common · positive or negative</b>Two-sided data only: at least 50 people, no more than 15% contradicting. Never from returns alone.</div>
+   <div class="rule"><b>Resolution</b>Every limitation says what to choose instead: a size, a measurement or another product.</div></div>
   <div class="setbar"><div class="s">${k?`<b>Claim set v${S.version} · ${k} approved claim${k>1?'s':''}</b> · approved by R. Mehta (Ridgeline) · 2 Dec 2026`:'<b>No approved claims yet</b>'}${ready?` · ${ready} ready for approval`:''}</div>
    <button class="btn" data-act="approveAll" ${ready?'':'disabled'}>Approve all ready</button></div>
   <div class="claims">${S.claims.map(claimCard).join('')}</div>
@@ -316,61 +342,68 @@ function vPcm(){
 }
 
 const CH=[
- {n:'ChatGPT product feed',f:'description',live:['Published (simulated)','p-green','Read back 10:42, matches approved text (simulated)']},
- {n:'Google Merchant Center',f:'question_and_answer',live:['Submitted, awaiting review (simulated)','p-amber','n/a']},
- {n:'ridgeline.com product page',f:'Fit guidance block',live:['Published (simulated)','p-green','Read back 10:40, visible without JavaScript (simulated)']},
- {n:'Agentic BrandStore',f:'Answer knowledge',live:['Published (simulated)','p-green','Verified (simulated)']}];
+ {n:'ChatGPT product feed',f:'description',carry:'Product-wide claims only',live:['Published (simulated)','p-green','Read back 10:42, matches approved text (simulated)']},
+ {n:'Google Merchant Center',f:'question_and_answer',carry:'Every claim, one Q&A each',live:['Submitted, awaiting review (simulated)','p-amber','n/a']},
+ {n:'ridgeline.com product page',f:'Fit summary + fit FAQ',carry:'Product-wide in summary, need-scoped in FAQ',live:['Published (simulated)','p-green','Read back 10:40, visible without JavaScript (simulated)']},
+ {n:'Agentic BrandStore',f:'Answer knowledge',carry:'Every claim, as answers',live:['Published (simulated)','p-green','Verified (simulated)']}];
 
 function vBrand(){
-  const ap=approved(),st=pubState(),texts=ap.map(c=>c.text);
+  const ap=approved(),st=pubState();
+  const pw=ap.filter(c=>c.scope==='pw').map(c=>c.text),ns=ap.filter(c=>c.scope==='ns');
   if(!ap.length)return `<div class="head"><div><h1>Claim activation</h1><p>Approved suitability guidance goes out through Brand Agent's existing channels.</p></div></div>
    <div class="card"><h2>Awaiting approval in Product Context Memory</h2><p class="sm">Nothing can be published until a merchandiser approves at least one claim.</p><button class="btn" data-act="go:pcm">Go to Product Context Memory</button></div>`;
   const pending=S.claims.filter(c=>c.status==='ready'||c.status==='editing').length;
   const row=c=>{let s,p,v;if(st==='live'){[s,p,v]=c.live}else if(st==='stale'){s='Out of date · re-publish required';p='p-red';v='Last verified for claim set v'+S.published.version}else{s='Ready to publish';p='p-violet';v='Not yet published'}
-   return `<tr><td data-l="Channel"><b>${c.n}</b></td><td data-l="Field"><span class="mono">${c.f}</span></td><td data-l="Status"><span class="pill ${p}">${s}</span></td><td data-l="Verification" class="sm">${v}</td><td data-l="Agent adoption"><a href="#experiment" class="sm">Measured in Product Discovery Insights</a></td></tr>`};
+   return `<tr><td data-l="Channel"><b>${c.n}</b><div class="mono">${c.f}</div></td><td data-l="Carries" class="sm">${c.carry}</td><td data-l="Status"><span class="pill ${p}">${s}</span></td><td data-l="Verification" class="sm">${v}</td><td data-l="Agent adoption"><a href="#experiment" class="sm">Measured in Product Discovery Insights</a></td></tr>`};
   const btn=st==='live'?`<button class="btn" disabled>Published · claim set v${S.published.version}</button>`:`<button class="btn" data-act="publish">${st==='stale'?'Re-publish via Brand Agent':'Publish via Brand Agent'}</button>`;
-  const qa=ap.map(c=>`<div class="qa"><b>Q</b> ${Q[c.id]}<br><b>A</b> <mark>${esc(c.text)}</mark></div>`).join('');
-  const pdp=`<section class="fit-guide">\n  <h3>Fit guide</h3>\n  <ul>\n${texts.map(t=>'    <li>'+t+'</li>').join('\n')}\n  </ul>\n</section>`;
-  const clean=!POLICY_RE.test(texts.join(' '))&&!texts.join(' ').includes('%');
-  return `<div class="head"><div><h1>Claim activation</h1><p>Approved suitability guidance goes out through Brand Agent's existing channels. Payloads are built only from approved wording.</p></div></div>
-  <div class="card mb"><div class="ctop"><h2>Claim set v${S.version} · ${ap.length} claim${ap.length>1?'s':''} · Ridgeline Alpine Shell</h2>${btn}</div>
+  const qa=ap.map(c=>`<div class="qa"><b>Q</b> ${Q[c.id]}${scopeTag(c.scope)}<br><b>A</b> <mark>${esc(c.text)}</mark></div>`).join('');
+  const pdp=`<section class="fit-guide">\n  <p class="fit-summary">${pw.join(' ')}</p>\n${ns.length?'  <h3>Fit FAQ</h3>\n  <dl>\n'+ns.map(c=>'    <dt>'+Q[c.id]+'</dt>\n    <dd>'+c.text+'</dd>').join('\n')+'\n  </dl>\n':''}</section>`;
+  const all=ap.map(c=>c.text).join(' ');
+  const clean=!POLICY_RE.test(all)&&!all.includes('%');
+  return `<div class="head"><div><h1>Claim activation</h1><p>Approved guidance goes out through Brand Agent's existing channels, built only from approved wording. Need-scoped guidance stays in question-specific slots, so it can't colour unrelated queries.</p></div></div>
+  <div class="card mb"><div class="ctop"><h2>Claim set v${S.version} · ${ap.length} claim${ap.length>1?'s':''} · Fellwalker Trek Pant</h2>${btn}</div>
    ${pending?`<p class="note">${pending} claim${pending>1?'s':''} not yet approved in Product Context Memory ${pending>1?'are':'is'} not included.</p>`:''}
-   <div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Channel</th><th>Field</th><th>Status</th><th>Verification</th><th>Agent adoption</th></tr></thead><tbody>${CH.map(row).join('')}</tbody></table></div>
+   <div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Channel</th><th>Carries</th><th>Status</th><th>Verification</th><th>Agent adoption</th></tr></thead><tbody>${CH.map(row).join('')}</tbody></table></div>
    ${clean?'<div class="okstrip">Outbound check passed: 0 return or exchange figures in any payload.</div>':''}
-   <p class="note">Publishing and verification are simulated in this prototype. Whether agents actually use the guidance is measured separately.</p></div>
+   <p class="note">Publishing and verification are simulated in this prototype. Whether agents actually use the guidance, and whether placement prevents spillover, is measured separately.</p></div>
   <div class="card pay"><h2>Payload preview${st==='stale'?' · pending re-publish':''}</h2>
-   <details open><summary>ChatGPT product feed · description</summary><div class="body">${esc(BASE)} <mark>Fit: ${texts.map(esc).join(' ')}</mark></div></details>
+   <details open><summary>ChatGPT product feed · description (product-wide claims only)</summary><div class="body">${esc(BASE)} ${pw.length?`<mark>Fit: ${pw.map(esc).join(' ')}</mark>`:'<span class="note">No product-wide claims approved.</span>'}</div></details>
    <details><summary>Google Merchant Center · question_and_answer</summary><div class="body">${qa}</div></details>
-   <details><summary>ridgeline.com product page · fit guidance block</summary><pre>${esc(pdp)}</pre></details>
+   <details><summary>ridgeline.com product page · fit summary and fit FAQ</summary><pre>${esc(pdp)}</pre></details>
    <details><summary>Agentic BrandStore · answer knowledge</summary><div class="body">${qa}</div></details></div>
   <div class="next"><button class="btn sec" data-act="go:experiment">View the experiment in Product Discovery Insights →</button></div>`;
 }
 
 function vExp(){
   const st=pubState();
-  const enr=st==='live'?`<span class="pill p-green">Alpine Shell enrolled in treatment · claim set v${S.published.version}</span>`:st==='stale'?`<span class="pill p-amber">Enrolled with claim set v${S.published.version} · re-publish pending</span>`:`<span class="pill p-grey">Awaiting Brand Agent publish</span>`;
-  const li=(t,y)=>`<li><span class="${y?'y':'n'}">${y?'✓':'✗'}</span> ${t}</li>`;
+  const enr=st==='live'?`<span class="pill p-green">Fellwalker enrolled in treatment · claim set v${S.published.version}</span>`:st==='stale'?`<span class="pill p-amber">Enrolled with claim set v${S.published.version} · re-publish pending</span>`:`<span class="pill p-grey">Awaiting Brand Agent publish</span>`;
   const mrow=(m,s)=>`<tr><td data-l="Metric"><b>${m}</b>${s?`<div class="sm">${s}</div>`:''}</td><td data-l="Control">—</td><td data-l="Treated">—</td></tr>`;
-  return `<div class="head"><div><h1>Suitability lift test</h1><p>Does adding post-purchase suitability evidence beat DaVinci's existing enrichment on fit-specific prompts?</p></div><div class="chipsrow"><span class="pill p-violet">Planned · Week 0</span>${enr}</div></div>
+  const arms=['Existing enrichment (control)','+ neutral text of equal length','+ positive evidence only','+ positive evidence and limitations as caveats','+ positive evidence and limitations as resolutions'];
+  return `<div class="head"><div><h1>Suitability lift test</h1><p>Does post-purchase suitability evidence win more suitable recommendations than DaVinci's existing enrichment, without suppressing the product anywhere else?</p></div><div class="chipsrow"><span class="pill p-violet">Planned · Week 0</span>${enr}</div></div>
   <div class="grid2 mb">
-   <div class="card arm"><h3>Control · existing enrichment</h3><p class="sm">Matched product clusters. Not a raw catalog.</p><ul>${li('Product catalog',1)}${li('Bazaarvoice reviews',1)}${li('PCM context',1)}${li('Suitability Evidence',0)}</ul></div>
-   <div class="card arm"><h3>Treated · existing enrichment + Suitability Evidence</h3><p class="sm">Alpine Shell cluster plus matched clusters.</p><ul>${li('Product catalog',1)}${li('Bazaarvoice reviews',1)}${li('PCM context',1)}${li('Suitability Evidence',1)}</ul></div>
+   <div class="card"><h3>Week 3 · controlled test</h3><p class="sm">Product sets with realistic competitors: generic positive copy plus their own public review summaries. Paired, random order, two model families.</p>
+    <ul class="kv">${arms.map((a,i)=>`<li><span>${i?'Arm '+i:'Control'}</span><span>${a}</span></li>`).join('')}<li><span>Placement</span><span>Limitation arms run twice: product-wide vs need-scoped</span></li></ul></div>
+   <div class="card"><h3>Weeks 8 to 24 · live test</h3><p class="sm">Two arms only, on randomised clusters of competing products.</p>
+    <ul class="kv"><li><span>Control</span><span>Existing enrichment, not a raw catalog</span></li><li><span>Treated</span><span>Existing enrichment + the configuration that passed week 3</span></li>
+    <li><span>Prompts</span><span><span class="mono">FIT-PS-02</span> across four need types</span></li><li><span>Platforms</span><span><span class="gpt">●</span> ChatGPT · <span class="gem">●</span> Google AI Mode</span></li></ul></div>
   </div>
-  <div class="card mb"><ul class="kv"><li><span>Prompt set</span><span><span class="mono">FIT-PS-01</span> fit-specific prompts, plus generic prompts as a comparison</span></li>
-   <li><span>Platforms</span><span><span class="gpt">●</span> ChatGPT · <span class="gem">●</span> Google AI Mode</span></li>
-   <li><span>Prediction</span><span>Lift on fit-specific prompts; no change on generic; fewer unsuitable recommendations</span></li></ul></div>
+  <div class="card mb"><h2>Need types and prediction</h2><div class="scroll"><table class="stack"><thead><tr><th>Need type</th><th>Example</th><th>Prediction</th></tr></thead><tbody>
+   <tr><td data-l="Need type"><b>Fits with a size change</b></td><td data-l="Example" class="sm">athletic thighs, tall</td><td data-l="Prediction"><span class="pill p-green">More suitable recommendations</span></td></tr>
+   <tr><td data-l="Need type"><b>Fits as-is</b></td><td data-l="Example" class="sm">base layer underneath</td><td data-l="Prediction"><span class="pill p-grey">No drop</span></td></tr>
+   <tr><td data-l="Need type"><b>Unrelated needs</b></td><td data-l="Example" class="sm">quick-drying for travel</td><td data-l="Prediction"><span class="pill p-grey">No drop</span></td></tr>
+   <tr><td data-l="Need type"><b>Doesn't fit</b></td><td data-l="Example" class="sm">winter mountaineering</td><td data-l="Prediction"><span class="pill p-amber">Fewer unsuitable recommendations</span></td></tr></tbody></table></div></div>
   <div class="card mb"><h2>Metrics</h2><div class="scroll"><table class="stack"><thead><tr><th>Metric</th><th>Control</th><th>Treated</th></tr></thead><tbody>
-   ${mrow('Suitable recommendation rate on fit-specific needs','Primary · recommended as suitable, not merely mentioned')}${mrow('Unsuitable recommendation rate','Guardrail')}${mrow('Purchase-link presence','Reported separately')}</tbody></table></div></div>
+   ${mrow('Suitable recommendation rate across every need the product fits','Primary · recommended as suitable, not merely mentioned · reported by need type')}${mrow('Unsuitable recommendation rate','Guardrail')}${mrow('Suppression check on as-is and unrelated needs','Stopping rule · must be no worse than −2 points')}${mrow('Total recommendations and purchase-link presence','Diagnostics · reported separately')}</tbody></table></div></div>
   <h2 style="margin:0 0 10px">Decision gates</h2>
-  <div class="gates mb"><div class="gate"><div class="w">Week 3</div><p>Does the new evidence beat existing enrichment and neutral text of equal length in a controlled test?</p></div>
-   <div class="gate"><div class="w">Week 8</div><p>Is the new guidance reproducibly reflected in live answers on both platforms?</p></div>
-   <div class="gate"><div class="w">Month 6</div><p>Has it hit the agreed lift target, with no rise in unsuitable recommendations?</p></div></div>
+  <div class="gates mb"><div class="gate"><div class="w">Week 3</div><p>Does one configuration raise suitable picks on size-change needs, stay no worse on other needs, and not raise unsuitable picks? If none does, stop publishing to outside agents.</p></div>
+   <div class="gate"><div class="w">Week 8</div><p>Is the guidance reproducibly reflected in live answers on both platforms, with no suppression signal?</p></div>
+   <div class="gate"><div class="w">Month 6</div><p>Has it hit the agreed lift target with no drop elsewhere and no rise in unsuitable recommendations?</p></div></div>
   <div class="empty"><div><b>No results yet.</b><br>First readout after the week 3 gate.</div></div>
   <p class="note">Planned experiment. No live agent testing has been run, and no results are shown.</p>
   <div class="next"><button class="btn sec" data-act="go:insights">Back to Fit-specific prompts</button></div>`;
 }
 
-const VIEWS={insights:[['Product Discovery Insights','Fit-specific prompts'],vInsights],pcm:[['Agentic Discoverability Engine','Product Context Memory','Ridgeline Alpine Shell'],vPcm],'brand-agent':[['Brand Agent','Claim activation'],vBrand],experiment:[['Product Discovery Insights','Experiments','Suitability lift test'],vExp]};
+const VIEWS={insights:[['Product Discovery Insights','Fit-specific prompts'],vInsights],pcm:[['Agentic Discoverability Engine','Product Context Memory','Ridgeline Fellwalker Trek Pant'],vPcm],'brand-agent':[['Brand Agent','Claim activation'],vBrand],experiment:[['Product Discovery Insights','Experiments','Suitability lift test'],vExp]};
 const STEPS=[['insights','1 · Find the gap'],['pcm','2 · Govern the evidence'],['brand-agent','3 · Activate'],['experiment','4 · Prove it']];
 const cur=()=>{const h=location.hash.slice(1);return VIEWS[h]?h:'insights'};
 
